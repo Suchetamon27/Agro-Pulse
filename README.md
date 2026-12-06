@@ -19,7 +19,7 @@
 ## 🔗 Live Project Link
 
 - **GitHub Repository**: https://github.com/Suchetamon27/Agro-Pulse
-- **Vercel Deployment**: [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSuchetamon27%2FAgro-Pulse) *(Add your live `*.vercel.app` URL here after deployment finishes)*
+- **Live Deployment**: [https://agro-pulse-flame.vercel.app/]
 
 ---
 
