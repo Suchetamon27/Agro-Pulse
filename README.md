@@ -19,7 +19,7 @@
 ## 🔗 Live Project Link
 
 - **GitHub Repository**: https://github.com/Suchetamon27/Agro-Pulse
-- **Vercel Deployment**: https://agro-pulse-flame.vercel.app/
+- **Live Project Deployment**: https://agro-pulse-flame.vercel.app/
 ---
 
 ## 🎯 Mission
