@@ -14,13 +14,22 @@ import {
   saveSettings,
 } from '@/lib/agroStore';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from 'react-i18next';
 
 const Settings: React.FC = () => {
   const { toast } = useToast();
+  const { t, ready } = useTranslation();
   const [form, setForm] = useState<FarmSettings>(() => getSettings());
 
   const handleSave = () => {
-    saveSettings(form);
+    saveSettings({
+      ...form,
+      farmerName: form.farmerName.trim().slice(0, 80) || 'Farmer Singh',
+      farmName: form.farmName.trim().slice(0, 100) || 'Ravi Valley Farm',
+      district: form.district.trim().slice(0, 60) || 'Ludhiana',
+      state: form.state.trim().slice(0, 60) || 'Punjab',
+      farmAreaAcres: Number.isFinite(form.farmAreaAcres) && form.farmAreaAcres > 0 ? form.farmAreaAcres : 10,
+    });
     toast({
       title: 'Settings Saved',
       description: 'Your farm profile and alert preferences have been updated.',
@@ -40,7 +49,9 @@ const Settings: React.FC = () => {
     <AppLayout>
       <div className="space-y-8 max-w-4xl">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-primary">Settings</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-primary">
+            {ready ? t('settings') : 'Settings'}
+          </h1>
           <p className="text-muted-foreground">
             Manage your farm profile, sensor sync intervals, and notification preferences
           </p>
@@ -49,7 +60,7 @@ const Settings: React.FC = () => {
         <Card className="border-none shadow-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <User className="w-5 h-5 text-accent" />
+              <User className="w-5 h-5 text-accent" aria-hidden="true" />
               Farmer &amp; Farm Profile
             </CardTitle>
             <CardDescription>Displayed on dashboard greetings and community threads</CardDescription>
@@ -57,26 +68,30 @@ const Settings: React.FC = () => {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Farmer Name</Label>
+                <Label htmlFor="settings-farmer-name">Farmer Name</Label>
                 <Input
+                  id="settings-farmer-name"
                   value={form.farmerName}
                   onChange={(e) => setForm({ ...form, farmerName: e.target.value })}
+                  maxLength={80}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Farm Name</Label>
+                <Label htmlFor="settings-farm-name">Farm Name</Label>
                 <Input
+                  id="settings-farm-name"
                   value={form.farmName}
                   onChange={(e) => setForm({ ...form, farmName: e.target.value })}
+                  maxLength={100}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Primary Crop</Label>
+                <Label htmlFor="settings-primary-crop">Primary Crop</Label>
                 <Select
                   value={form.primaryCrop}
                   onValueChange={(v) => setForm({ ...form, primaryCrop: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="settings-primary-crop">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -88,8 +103,9 @@ const Settings: React.FC = () => {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Total Farm Area (Acres)</Label>
+                <Label htmlFor="settings-farm-area">Total Farm Area (Acres)</Label>
                 <Input
+                  id="settings-farm-area"
                   type="number"
                   min="1"
                   value={form.farmAreaAcres}
@@ -105,24 +121,28 @@ const Settings: React.FC = () => {
         <Card className="border-none shadow-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <MapPin className="w-5 h-5 text-accent" />
+              <MapPin className="w-5 h-5 text-accent" aria-hidden="true" />
               Region &amp; Telemetry
             </CardTitle>
             <CardDescription>Micro-climate coordinates and sensor polling</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>District</Label>
+              <Label htmlFor="settings-district">District</Label>
               <Input
+                id="settings-district"
                 value={form.district}
                 onChange={(e) => setForm({ ...form, district: e.target.value })}
+                maxLength={60}
               />
             </div>
             <div className="space-y-2">
-              <Label>State</Label>
+              <Label htmlFor="settings-state">State</Label>
               <Input
+                id="settings-state"
                 value={form.state}
                 onChange={(e) => setForm({ ...form, state: e.target.value })}
+                maxLength={60}
               />
             </div>
           </CardContent>
@@ -131,31 +151,37 @@ const Settings: React.FC = () => {
         <Card className="border-none shadow-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Bell className="w-5 h-5 text-accent" />
+              <Bell className="w-5 h-5 text-accent" aria-hidden="true" />
               Alerts &amp; Automation
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium text-sm">Weather &amp; Frost SMS Alerts</p>
+                <Label htmlFor="switch-sms-alerts" className="font-medium text-sm">
+                  Weather &amp; Frost SMS Alerts
+                </Label>
                 <p className="text-xs text-muted-foreground">
                   Receive instant warnings when temperature drops or heatwave hits
                 </p>
               </div>
               <Switch
+                id="switch-sms-alerts"
                 checked={form.smsAlerts}
                 onCheckedChange={(checked) => setForm({ ...form, smsAlerts: checked })}
               />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-medium text-sm">Auto Irrigation Advisories</p>
+                <Label htmlFor="switch-irrigation-alerts" className="font-medium text-sm">
+                  Auto Irrigation Advisories
+                </Label>
                 <p className="text-xs text-muted-foreground">
                   Trigger AI Advisor notifications when soil moisture drops below 35%
                 </p>
               </div>
               <Switch
+                id="switch-irrigation-alerts"
                 checked={form.autoIrrigationAlerts}
                 onCheckedChange={(checked) => setForm({ ...form, autoIrrigationAlerts: checked })}
               />
@@ -165,14 +191,15 @@ const Settings: React.FC = () => {
 
         <div className="flex flex-wrap gap-3">
           <Button
+            type="button"
             onClick={handleSave}
             className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
           >
-            <Save className="w-4 h-4" />
+            <Save className="w-4 h-4" aria-hidden="true" />
             Save Settings
           </Button>
-          <Button variant="outline" onClick={handleReset} className="gap-2">
-            <RotateCcw className="w-4 h-4" />
+          <Button type="button" variant="outline" onClick={handleReset} className="gap-2">
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
             Reset Demo Data
           </Button>
         </div>

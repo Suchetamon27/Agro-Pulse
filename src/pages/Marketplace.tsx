@@ -4,7 +4,6 @@ import { FarmerList, WalletCard } from '@/components/marketplace/MarketplaceComp
 import { ShoppingCart, Search, Filter, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -110,22 +109,23 @@ const Marketplace: React.FC = () => {
               </Button>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by data category">
               {CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat;
                 return (
-                  <Badge
+                  <button
                     key={cat}
-                    variant={active ? 'default' : 'secondary'}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => toggleCat(cat)}
-                    className={`px-3 py-1 cursor-pointer transition-colors ${
+                    className={`inline-flex items-center rounded-md px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       active
                         ? 'bg-accent text-accent-foreground'
-                        : 'hover:bg-accent hover:text-accent-foreground'
+                        : 'bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground'
                     }`}
                   >
                     {cat}
-                  </Badge>
+                  </button>
                 );
               })}
             </div>
@@ -240,18 +240,23 @@ const Marketplace: React.FC = () => {
               </div>
               <div className="space-y-2">
                 <Label>Data Categories</Label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Select data categories">
                   {CATEGORIES.map((cat) => {
                     const selected = selectedCats.includes(cat);
                     return (
-                      <Badge
+                      <button
                         key={cat}
-                        variant={selected ? 'default' : 'outline'}
+                        type="button"
+                        aria-pressed={selected}
                         onClick={() => toggleFormCategory(cat)}
-                        className="cursor-pointer"
+                        className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                          selected
+                            ? 'bg-primary text-primary-foreground border-transparent'
+                            : 'border-border text-foreground hover:bg-muted'
+                        }`}
                       >
                         {cat}
-                      </Badge>
+                      </button>
                     );
                   })}
                 </div>

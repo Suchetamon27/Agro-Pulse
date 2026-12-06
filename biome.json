@@ -6,12 +6,21 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": false,
+      "recommended": true,
       "correctness": {
-        "noUndeclaredDependencies": "error"
+        "noUndeclaredDependencies": "error",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
       },
       "suspicious": {
-        "noRedeclare": "error"
+        "noRedeclare": "error",
+        "noExplicitAny": "warn"
+      },
+      "a11y": {
+        "recommended": true
+      },
+      "security": {
+        "recommended": true
       },
       "style": {
         "noCommonJs": "error"

@@ -16,19 +16,20 @@ export const LanguageSwitcher: React.FC = () => {
     { code: 'en', name: 'English', nativeName: 'English' },
     { code: 'hi', name: 'Hindi', nativeName: 'हिंदी' },
     { code: 'pa', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ' },
+    { code: 'bn', name: 'Bengali', nativeName: 'বাংলা' },
   ];
 
-  // Wait for i18n to be ready
   if (!ready) {
     return (
-      <Button variant="ghost" size="sm" className="gap-2" disabled>
-        <Languages className="w-4 h-4" />
+      <Button variant="ghost" size="sm" className="gap-2" disabled aria-label="Select language">
+        <Languages className="w-4 h-4" aria-hidden="true" />
         <span className="hidden md:inline">English</span>
       </Button>
     );
   }
 
-  const currentLanguage = languages.find(lang => lang.code === i18n.language) || languages[0];
+  const currentLanguage =
+    languages.find((lang) => lang.code === i18n.language) || languages[0];
 
   const changeLanguage = (langCode: string) => {
     i18n.changeLanguage(langCode);
@@ -38,8 +39,14 @@ export const LanguageSwitcher: React.FC = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
-          <Languages className="w-4 h-4" />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="gap-2"
+          aria-label={`Select language (current: ${currentLanguage.name})`}
+        >
+          <Languages className="w-4 h-4" aria-hidden="true" />
           <span className="hidden md:inline">{currentLanguage.nativeName}</span>
         </Button>
       </DropdownMenuTrigger>
@@ -48,11 +55,11 @@ export const LanguageSwitcher: React.FC = () => {
           <DropdownMenuItem
             key={language.code}
             onClick={() => changeLanguage(language.code)}
-            className={i18n.language === language.code ? 'bg-accent' : ''}
+            className={i18n.language === language.code ? 'bg-accent text-accent-foreground' : ''}
           >
             <div className="flex flex-col">
               <span className="font-medium">{language.nativeName}</span>
-              <span className="text-xs text-muted-foreground">{language.name}</span>
+              <span className="text-xs opacity-75">{language.name}</span>
             </div>
           </DropdownMenuItem>
         ))}

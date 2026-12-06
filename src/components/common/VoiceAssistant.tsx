@@ -10,6 +10,26 @@ interface VoiceAssistantProps {
   onDoctorCommand?: () => void;
 }
 
+interface SpeechRecognitionResultLike {
+  results?: ArrayLike<ArrayLike<{ transcript?: string }>>;
+}
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionResultLike) => void) | null;
+  onerror: (() => void) | null;
+  start: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+
+interface WindowWithSpeech extends Window {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+}
+
 export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
   variant = 'header',
   onDoctorCommand,
@@ -158,22 +178,20 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
       return;
     }
 
+    const speechWindow = window as WindowWithSpeech;
     const SpeechRecognition =
-      (window as unknown as Record<string, unknown>).SpeechRecognition ||
-      (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+      speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
 
     if (typeof SpeechRecognition === 'function' && variant === 'inline' && !onDoctorCommand) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const recognition = new (SpeechRecognition as any)();
+        const recognition = new SpeechRecognition();
         recognition.lang = 'en-IN';
         recognition.interimResults = false;
         recognition.maxAlternatives = 1;
         setIsListening(true);
         setTranscript('Listening...');
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        recognition.onresult = (event: any) => {
+        recognition.onresult = (event: SpeechRecognitionResultLike) => {
           const spoken = event.results?.[0]?.[0]?.transcript || '';
           setTranscript(`"${spoken}"`);
           setTimeout(() => {
@@ -188,7 +206,7 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
         recognition.start();
         return;
       } catch {
-        // fall back to simulation
+        // Fall back to deterministic simulation when speech API throws
       }
     }
 
@@ -199,8 +217,11 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
     return (
       <div className="flex flex-col items-center gap-2">
         <Button
+          type="button"
           onClick={handleClick}
           disabled={isListening}
+          aria-pressed={isListening}
+          aria-label="Activate Plant Doctor voice command"
           size="lg"
           className={cn(
             'relative w-16 h-16 rounded-full transition-all duration-300',
@@ -208,17 +229,20 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
           )}
         >
           {isListening ? (
-            <MicOff className="w-6 h-6 text-white" />
+            <MicOff className="w-6 h-6 text-white" aria-hidden="true" />
           ) : (
-            <Mic className="w-6 h-6 text-white" />
+            <Mic className="w-6 h-6 text-white" aria-hidden="true" />
           )}
           {isListening && (
             <span className="absolute inset-0 rounded-full bg-red-600 animate-ping opacity-75" />
           )}
         </Button>
         {transcript && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground animate-fade-in">
-            <Volume2 className="w-4 h-4" />
+          <div
+            aria-live="polite"
+            className="flex items-center gap-2 text-sm text-muted-foreground animate-fade-in"
+          >
+            <Volume2 className="w-4 h-4" aria-hidden="true" />
             <span>{transcript}</span>
           </div>
         )}
@@ -234,24 +258,34 @@ export const VoiceAssistant: React.FC<VoiceAssistantProps> = ({
   return (
     <div className="relative">
       <Button
+        type="button"
         onClick={handleClick}
         variant="ghost"
         size="icon"
+        aria-pressed={isListening}
+        aria-label="Voice Assistant"
         className={cn(
           'relative transition-all duration-300',
           isListening && 'bg-red-100 hover:bg-red-200'
         )}
         title="Voice Assistant"
       >
-        {isListening ? <MicOff className="w-5 h-5 text-red-600" /> : <Mic className="w-5 h-5" />}
+        {isListening ? (
+          <MicOff className="w-5 h-5 text-red-600" aria-hidden="true" />
+        ) : (
+          <Mic className="w-5 h-5" aria-hidden="true" />
+        )}
         {isListening && (
           <span className="absolute inset-0 rounded-md bg-red-600 animate-ping opacity-20" />
         )}
       </Button>
       {transcript && variant === 'header' && (
-        <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-popover border rounded-md shadow-lg whitespace-nowrap animate-fade-in z-50">
+        <div
+          aria-live="polite"
+          className="absolute top-full right-0 mt-2 px-3 py-2 bg-popover border rounded-md shadow-lg whitespace-nowrap animate-fade-in z-50"
+        >
           <div className="flex items-center gap-2 text-sm">
-            <Volume2 className="w-4 h-4 text-primary" />
+            <Volume2 className="w-4 h-4 text-primary" aria-hidden="true" />
             <span>{transcript}</span>
           </div>
         </div>

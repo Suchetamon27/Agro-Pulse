@@ -7,8 +7,28 @@ import { Badge } from '@/components/ui/badge';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { getMarketIntelligence } from '@/db/api';
 
+interface PricePoint {
+  day: number;
+  price: number;
+}
+
+interface MarketIntelligenceData {
+  success: boolean;
+  current_prices: {
+    rice: number;
+    wheat: number;
+    corn: number;
+  };
+  predictions: {
+    rice: PricePoint[];
+    wheat: PricePoint[];
+    corn: PricePoint[];
+  };
+  weather_context: string;
+}
+
 const MarketIntelligence: React.FC = () => {
-  const [marketData, setMarketData] = useState<any>(null);
+  const [marketData, setMarketData] = useState<MarketIntelligenceData | null>(null);
   const [loading, setLoading] = useState(false);
   const [weatherAnomaly, setWeatherAnomaly] = useState('Normal conditions');
 
@@ -39,20 +59,20 @@ const MarketIntelligence: React.FC = () => {
     return (
       <AppLayout>
         <div className="flex items-center justify-center h-96">
-          <Loader2 className="w-10 h-10 animate-spin text-primary" />
+          <Loader2 className="w-10 h-10 animate-spin text-primary" aria-label="Loading market data" />
         </div>
       </AppLayout>
     );
   }
 
-  const formatChartData = (predictions: any[]) => {
+  const formatChartData = (predictions: PricePoint[]) => {
     return predictions.map((p) => ({
       day: `Day ${p.day}`,
-      price: p.price
+      price: p.price,
     }));
   };
 
-  const calculateTrend = (predictions: any[]) => {
+  const calculateTrend = (predictions: PricePoint[]) => {
     if (!predictions || predictions.length < 2) return 0;
     const first = predictions[0].price;
     const last = predictions[predictions.length - 1].price;

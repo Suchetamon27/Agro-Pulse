@@ -94,15 +94,17 @@ const Shop: React.FC = () => {
 
     if (supabase) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { error } = await (supabase.from('produce_listings') as any).insert([
+        const table = supabase.from('produce_listings') as unknown as {
+          insert: (rows: Array<Record<string, unknown>>) => Promise<{ error: Error | null }>;
+        };
+        const { error } = await table.insert([
           {
             user_id: 'mock-user-id',
             crop_type: cropType,
             quantity: `${quantity} quintals`,
             price_per_unit: price,
             total_price: totalPrice,
-            location,
+            location: location.trim().slice(0, 120),
             status: 'available',
           },
         ]);
@@ -230,9 +232,9 @@ const Shop: React.FC = () => {
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>Crop Type *</Label>
+                    <Label htmlFor="shop-crop-type">Crop Type *</Label>
                     <Select value={cropType} onValueChange={setCropType}>
-                      <SelectTrigger>
+                      <SelectTrigger id="shop-crop-type">
                         <SelectValue placeholder="Select crop" />
                       </SelectTrigger>
                       <SelectContent>
@@ -246,8 +248,9 @@ const Shop: React.FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Quantity (quintals) *</Label>
+                    <Label htmlFor="shop-quantity">Quantity (quintals) *</Label>
                     <Input
+                      id="shop-quantity"
                       type="number"
                       value={quantity}
                       onChange={(e) => setQuantity(e.target.value)}
@@ -258,8 +261,9 @@ const Shop: React.FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Price per Quintal (₹) *</Label>
+                    <Label htmlFor="shop-price">Price per Quintal (₹) *</Label>
                     <Input
+                      id="shop-price"
                       type="number"
                       value={pricePerUnit}
                       onChange={(e) => setPricePerUnit(e.target.value)}
@@ -270,11 +274,13 @@ const Shop: React.FC = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Location *</Label>
+                    <Label htmlFor="shop-location">Location *</Label>
                     <Input
+                      id="shop-location"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       placeholder="e.g., Ludhiana, Punjab"
+                      maxLength={120}
                     />
                   </div>
 

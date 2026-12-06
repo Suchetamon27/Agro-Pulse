@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode } from 'react';
 import Dashboard from './pages/Dashboard';
-import Map from './pages/Map';
-import MarketIntelligence from './pages/MarketIntelligence';
-import Shop from './pages/Shop';
-import SeedToolSwap from './pages/SeedToolSwap';
-import Financial from './pages/Financial';
-import Community from './pages/Community';
-import Marketplace from './pages/Marketplace';
-import Settings from './pages/Settings';
+
+const Map = lazy(() => import('./pages/Map'));
+const MarketIntelligence = lazy(() => import('./pages/MarketIntelligence'));
+const Shop = lazy(() => import('./pages/Shop'));
+const SeedToolSwap = lazy(() => import('./pages/SeedToolSwap'));
+const Financial = lazy(() => import('./pages/Financial'));
+const Community = lazy(() => import('./pages/Community'));
+const Marketplace = lazy(() => import('./pages/Marketplace'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 interface RouteConfig {
   name: string;

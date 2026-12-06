@@ -393,18 +393,21 @@ const Community: React.FC = () => {
                       onChange={(e) =>
                         setReplyDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))
                       }
+                      aria-label={`Reply to ${post.title}`}
                       placeholder="Write a helpful reply to fellow farmers..."
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleReplySubmit(post.id);
                       }}
                     />
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon"
+                      aria-label="Send reply"
                       onClick={() => handleReplySubmit(post.id)}
                       title="Send Reply"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send className="w-4 h-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </CardContent>

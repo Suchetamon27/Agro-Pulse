@@ -9,9 +9,18 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Receipt, Trash2, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+type ExpenseCategory =
+  | 'seeds'
+  | 'fertilizer'
+  | 'labor'
+  | 'equipment'
+  | 'irrigation'
+  | 'pesticide'
+  | 'other';
+
 interface Expense {
   id: string;
-  category: 'seeds' | 'fertilizer' | 'labor' | 'equipment' | 'irrigation' | 'pesticide' | 'other';
+  category: ExpenseCategory;
   amount: number;
   description: string;
   date: string;
@@ -22,7 +31,7 @@ export const ExpenseTracker: React.FC = () => {
   const { toast } = useToast();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [category, setCategory] = useState<string>('seeds');
+  const [category, setCategory] = useState<ExpenseCategory>('seeds');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -42,10 +51,11 @@ export const ExpenseTracker: React.FC = () => {
   };
 
   const addExpense = () => {
-    if (!amount || parseFloat(amount) <= 0) {
+    const parsedAmount = parseFloat(amount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       toast({
         title: 'Invalid Amount',
-        description: 'Please enter a valid expense amount.',
+        description: 'Please enter a valid positive expense amount.',
         variant: 'destructive',
       });
       return;
@@ -53,9 +63,11 @@ export const ExpenseTracker: React.FC = () => {
 
     const newExpense: Expense = {
       id: `expense-${Date.now()}`,
-      category: category as any,
-      amount: parseFloat(amount),
-      description: description || `${category.charAt(0).toUpperCase() + category.slice(1)} expense`,
+      category,
+      amount: Math.round(parsedAmount * 100) / 100,
+      description:
+        description.trim().slice(0, 140) ||
+        `${category.charAt(0).toUpperCase() + category.slice(1)} expense`,
       date: date,
       createdAt: new Date().toISOString()
     };
@@ -196,9 +208,12 @@ export const ExpenseTracker: React.FC = () => {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Category</Label>
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger>
+              <Label htmlFor="expense-category">Category</Label>
+              <Select
+                value={category}
+                onValueChange={(v) => setCategory(v as ExpenseCategory)}
+              >
+                <SelectTrigger id="expense-category">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -297,12 +312,14 @@ export const ExpenseTracker: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <p className="text-lg font-bold text-primary">₹{expense.amount.toFixed(2)}</p>
                     <Button
+                      type="button"
                       variant="ghost"
                       size="icon"
+                      aria-label={`Delete ${expense.description}`}
                       onClick={() => deleteExpense(expense.id)}
                       className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>

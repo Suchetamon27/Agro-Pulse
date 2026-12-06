@@ -19,7 +19,7 @@
 ## 🔗 Live Project Link
 
 - **GitHub Repository**: https://github.com/Suchetamon27/Agro-Pulse
-- **Live Deployment**: [https://agro-pulse-flame.vercel.app/]
+- **Vercel Deployment**: [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSuchetamon27%2FAgro-Pulse) *(Add your live `*.vercel.app` URL here after deployment finishes)*
 
 ---
 
@@ -65,7 +65,7 @@ To bridge the technology gap in agriculture by giving farmers accessible, intell
 
 ### 🎤 Voice Assistant, Multi-Language & Offline Mode
 - **Hands-Free Voice Navigation**: Use voice commands (`Weather`, `Market`, `Doctor`, `Map`, `Shop`, `Community`, `Financial`, `Swap`) from the top bar or Plant Doctor.
-- **Multi-Language Support**: Instant switching between **English**, **Hindi (हिंदी)**, and **Punjabi (ਪੰਜਾਬੀ)** powered by `react-i18next`.
+- **Multi-Language Support**: Instant switching between **English**, **Hindi (हिंदी)**, **Punjabi (ਪੰਜਾਬੀ)**, and **Bengali (বাংলা)** powered by `react-i18next`.
 - **Offline-First Persistence**: Core workflows work offline using `localStorage` with an automatic `Online` / `Offline` status indicator.
 
 ---
@@ -117,7 +117,12 @@ To bridge the technology gap in agriculture by giving farmers accessible, intell
    npm run dev
    ```
 
-5. **Build for production**
+5. **Run unit & integration tests**
+   ```bash
+   npm test
+   ```
+
+6. **Build for production**
    ```bash
    npm run build
    ```
@@ -129,8 +134,9 @@ To bridge the technology gap in agriculture by giving farmers accessible, intell
 - **Frontend**: React `18.3`, TypeScript `5.9`, Vite `5`, Tailwind CSS `3.4`, shadcn/ui (Radix UI), Lucide Icons, Recharts, Sonner
 - **State & Persistence**: Local-first persistence (`src/lib/agroStore.ts`) + Open-Meteo weather fallback
 - **Optional Backend**: Supabase (`@supabase/supabase-js`, PostgreSQL migrations & Edge Functions in `supabase/`)
-- **Internationalization**: `i18next` & `react-i18next` (`English`, `हिंदी`, `ਪੰਜਾਬੀ`)
-- **Deployment**: Vercel (`vercel.json` SPA rewrites)
+- **Internationalization**: `i18next` & `react-i18next` (`English`, `हिंदी`, `ਪੰਜਾਬੀ`, `বাংলা`)
+- **Testing & CI**: `Vitest`, `React Testing Library`, `jsdom`, and GitHub Actions CI (`.github/workflows/ci.yml`)
+- **Deployment**: Vercel (`vercel.json` SPA rewrites & security headers)
 
 ---
 
